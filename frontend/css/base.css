@@ -1,0 +1,304 @@
+/* Шрифты, цвета и общие детали: кнопки, поля, окна, сообщения */
+
+@font-face {
+  font-family: "Sofia Sans";
+  src: url("../fonts/sofia-sans-cyrillic.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Sofia Sans";
+  src: url("../fonts/sofia-sans-latin.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sofia Sans Extra Condensed";
+  src: url("../fonts/sofia-sans-extra-condensed-cyrillic.woff2") format("woff2");
+  font-weight: 700 900;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Sofia Sans Extra Condensed";
+  src: url("../fonts/sofia-sans-extra-condensed-latin.woff2") format("woff2");
+  font-weight: 700 900;
+  font-display: swap;
+}
+
+:root {
+  /* Цвета взяты из иллюстрации hero.webp */
+  --paper: #f3dcb6;
+  --paper-light: #faebcf;
+  --red: #ad1917;
+  --red-dark: #8a100f;
+  --ink: #201714;
+  --ink-soft: #5e4636;
+  --mustard: #e1901e;
+
+  --poster-font: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif;
+  --gap: 1.5rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.5 "Sofia Sans", Arial, sans-serif;
+}
+
+h1,
+h2,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1,
+h2 {
+  font-family: var(--poster-font);
+  font-weight: 900;
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  font-size: clamp(3.5rem, 11vw, 8rem);
+}
+
+h2 {
+  font-size: 2.25rem;
+}
+
+small {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 3px solid var(--mustard);
+  outline-offset: 3px;
+}
+
+/* Кнопки */
+
+.button {
+  padding: 0.5rem 1.25rem 0.6rem;
+  border: 3px solid var(--red);
+  background: var(--red);
+  color: var(--paper-light);
+  font: 800 1.5rem/1.1 var(--poster-font);
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--red-dark);
+  background: var(--red-dark);
+}
+
+.button-dark {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.button-dark:hover {
+  border-color: var(--ink-soft);
+  background: var(--ink-soft);
+}
+
+.button-plain {
+  border-color: var(--ink);
+  background: transparent;
+  color: var(--ink);
+}
+
+.button-plain:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper-light);
+}
+
+.button-wide {
+  width: 100%;
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.link {
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  color: var(--red);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration-thickness: 3px;
+}
+
+.link:disabled {
+  opacity: 0.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Поля */
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  font-weight: 700;
+}
+
+.field small {
+  font-weight: 400;
+}
+
+input,
+select {
+  width: 100%;
+  height: 3rem;
+  padding: 0 0.75rem;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper-light);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+}
+
+input::placeholder {
+  color: var(--ink-soft);
+  opacity: 0.85;
+}
+
+.code-input {
+  font: 900 2rem var(--poster-font);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Окно с формой */
+
+.dialog {
+  width: min(28rem, calc(100vw - 2rem));
+  padding: 2rem;
+  border: 0;
+  border-top: 14px solid var(--red);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.dialog::backdrop {
+  background: rgb(32 23 20 / 75%);
+}
+
+.dialog form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+/* Загрузка и сообщения */
+
+.loader {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.5rem 0;
+}
+
+/* Катушка плёнки: круг с пятью отверстиями */
+.reel {
+  --hole: var(--paper) 0 17%, transparent 18%;
+  width: 2.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 20%, var(--hole)),
+    radial-gradient(circle at 79% 41%, var(--hole)),
+    radial-gradient(circle at 68% 75%, var(--hole)),
+    radial-gradient(circle at 32% 75%, var(--hole)),
+    radial-gradient(circle at 21% 41%, var(--hole)),
+    var(--ink);
+}
+
+.toasts {
+  position: fixed;
+  z-index: 20;
+  right: 1rem;
+  bottom: 1rem;
+  display: grid;
+  gap: 0.5rem;
+  width: min(24rem, calc(100vw - 2rem));
+}
+
+.toast {
+  padding: 0.9rem 1.1rem;
+  border-left: 10px solid var(--mustard);
+  background: var(--ink);
+  color: var(--paper-light);
+  font-weight: 600;
+}
+
+.toast-error {
+  border-color: var(--paper-light);
+  background: var(--red);
+}
+
+/* Верхняя полоса и страница */
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.6rem max(1rem, calc((100vw - 72rem) / 2));
+  background: var(--ink);
+  color: var(--paper-light);
+}
+
+.top-bar .logo {
+  margin-right: auto;
+  color: inherit;
+  font: 900 2rem/1 var(--poster-font);
+  text-decoration: none;
+}
+
+.top-bar .link {
+  color: var(--paper);
+}
+
+.page {
+  width: min(72rem, 100% - 2rem);
+  margin: 0 auto;
+  padding: 2rem 0 5rem;
+}

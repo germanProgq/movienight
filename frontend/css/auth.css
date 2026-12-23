@@ -1,0 +1,74 @@
+/* Страница входа: слева зал с экраном, справа форма */
+
+.auth {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(22rem, 1fr);
+  min-height: 100vh;
+}
+
+.auth-art {
+  display: grid;
+  align-content: space-between;
+  overflow: hidden;
+  background: var(--red);
+  color: var(--paper-light);
+  container-type: inline-size;
+}
+
+.auth-art h1 {
+  position: relative;
+  z-index: 1; /* хвостик буквы g лежит поверх рисунка */
+  padding: 2.5cqw 4cqw 0;
+  font-size: 23.5cqw;
+  line-height: 0.85;
+  white-space: nowrap;
+}
+
+.auth-scene {
+  position: relative;
+}
+
+.auth-scene img {
+  width: 100%;
+  height: auto;
+  /* Верхний край рисунка плавно переходит в красный фон */
+  mask-image: linear-gradient(transparent, black 5%);
+}
+
+/* Текст лежит на экране, нарисованном на картинке */
+.auth-scene p {
+  position: absolute;
+  top: 13%;
+  left: 7%;
+  width: 44%;
+  color: var(--ink);
+  font: 900 5.6cqw/1 var(--poster-font);
+}
+
+.auth-panel {
+  display: grid;
+  align-content: center;
+  padding: 2rem clamp(1.5rem, 4vw, 4rem);
+}
+
+.auth-form {
+  display: grid;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 24rem;
+}
+
+.auth-form h2 {
+  font-size: 4rem;
+}
+
+@media (max-width: 54rem) {
+  .auth {
+    grid-template-columns: 1fr;
+    align-content: start;
+  }
+
+  .auth-form {
+    max-width: none;
+  }
+}
