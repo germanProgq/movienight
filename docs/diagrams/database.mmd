@@ -1,0 +1,48 @@
+erDiagram
+  users ||--o{ memberships : "участвует"
+  movie_nights ||--o{ memberships : "объединяет"
+  memberships ||--o{ nominations : "предлагает"
+  movie_nights ||--o{ nominations : "содержит"
+  movies ||--o{ nominations : "выбран в"
+  memberships ||--o| votes : "голосует"
+  nominations ||--o{ votes : "получает"
+  nominations |o--o| movie_nights : "побеждает"
+  users {
+    int id PK
+    string display_name
+    string email UK
+    string password_hash
+  }
+  movie_nights {
+    int id PK
+    string title
+    datetime date
+    string invite_code UK
+    string status
+    int winner_id FK
+  }
+  memberships {
+    int id PK
+    int user_id FK
+    int night_id FK
+    string role
+  }
+  movies {
+    int id PK
+    string imdb_id UK
+    string title
+    int year
+    string poster_url
+  }
+  nominations {
+    int id PK
+    int night_id FK
+    int movie_id FK
+    int member_id FK
+  }
+  votes {
+    int id PK
+    int night_id FK
+    int member_id FK, UK
+    int nomination_id FK
+  }

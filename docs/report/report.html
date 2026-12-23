@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>MovieNight. Технический отчёт</title>
+<style>
+@font-face { font-family: Poster; src: url("{{frontend}}/fonts/sofia-sans-extra-condensed-cyrillic.woff2"); font-weight: 700 900; unicode-range: U+0301, U+0400-045F, U+2116; }
+@font-face { font-family: Poster; src: url("{{frontend}}/fonts/sofia-sans-extra-condensed-latin.woff2"); font-weight: 700 900; }
+@font-face { font-family: Body; src: url("{{frontend}}/fonts/sofia-sans-cyrillic.woff2"); font-weight: 400 800; unicode-range: U+0301, U+0400-045F, U+2116; }
+@font-face { font-family: Body; src: url("{{frontend}}/fonts/sofia-sans-latin.woff2"); font-weight: 400 800; }
+@page { size: A4; margin: 20mm 18mm 20mm 24mm; @bottom-center { content: counter(page); font: 10pt Arial; } }
+@page :first { margin: 0; @bottom-center { content: none; } }
+body { margin: 0; color: #201714; font: 11pt/1.5 Body, Arial, sans-serif; }
+h1, h2 { font-family: Poster; font-weight: 900; line-height: 1; }
+h2 { margin: 11mm 0 5mm; padding-top: 3mm; border-top: 2mm solid #ad1917; font-size: 27pt; break-after: avoid; }
+h2.page { margin-top: 0; break-before: page; }
+h3 { margin: 6mm 0 2mm; font-size: 13pt; break-after: avoid; }
+p { margin: 0 0 3mm; } ul, ol { margin: 0 0 3mm; padding-left: 6mm; } li { margin-bottom: 1mm; }
+a { color: #ad1917; }
+code { font: 0.88em Menlo, Consolas, monospace; }
+figure { margin: 3mm 0 5mm; break-inside: avoid; }
+figcaption { margin-bottom: 1.5mm; color: #5e4636; font-size: 9.5pt; break-after: avoid; }
+pre { margin: 0; padding: 3mm 4mm; border-left: 1.2mm solid #e1901e; background: #fbf5ea; font: 8.3pt/1.45 Menlo, Consolas, monospace; white-space: pre-wrap; break-inside: avoid; }
+table { width: 100%; margin: 2mm 0 5mm; border-collapse: collapse; font-size: 9.8pt; line-height: 1.35; }
+th { background: #201714; color: #faebcf; text-align: left; } th, td { padding: 1.6mm 2.5mm; vertical-align: top; border-bottom: 0.3mm solid #cdb994; }
+tr { break-inside: avoid; }
+img { display: block; max-width: 100%; margin: 0 auto; }
+.shot { border: 0.3mm solid #cdb994; } .tall { max-height: 215mm; } .mid { max-height: 98mm; }
+.phones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; align-items: start; }
+.phones img { max-height: 120mm; object-fit: cover; object-position: top; }
+.cover { box-sizing: border-box; height: 296mm; display: flex; flex-direction: column; background: #ad1917; color: #faebcf; }
+.cover h1 { margin: 16mm 18mm 4mm; font-size: 118pt; line-height: 0.85; }
+.cover div { margin: 0 20mm; font-size: 14pt; } .cover .who { margin-top: 10mm; } .cover b { font-size: 17pt; }
+.cover img { width: 100%; margin-top: auto; }
+.toc { columns: 1; font-size: 12.5pt; } .toc a { color: inherit; text-decoration: none; } .toc li { margin-bottom: 2.2mm; }
+{{highlight}}
+pre { background: #fbf5ea; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <h1>MovieNight</h1>
+  <div>Технический отчёт по индивидуальному интегрированному проекту<br>Планировщик киновечеров с общим голосованием</div>
+  <div class="who"><b>Girsh Vinokurov</b><br>API: Интерфейс взаимодействия программ<br>Объектно-ориентированное программирование в мобильной разработке и WEB-разработке<br>Весенний семестр 2026</div>
+  <img src="{{frontend}}/img/hero.webp">
+</section>
+
+<h2 class="page">Содержание</h2>
+<ol class="toc">
+<li><a href="#s1">Введение и цели проекта</a></li><li><a href="#s2">Функциональные требования</a></li><li><a href="#s3">Выбранные технологии</a></li><li><a href="#s4">Архитектура приложения</a></li><li><a href="#s5">UML-диаграмма классов</a></li><li><a href="#s6">ER-диаграмма базы данных</a></li><li><a href="#s7">Основы программирования на Python</a></li><li><a href="#s8">Принципы ООП</a></li><li><a href="#s9">Устройство REST API</a></li><li><a href="#s10">Работа с внешними API</a></li><li><a href="#s11">Аутентификация, авторизация и безопасность</a></li><li><a href="#s12">Веб-интерфейс</a></li><li><a href="#s13">Тестирование и результаты</a></li><li><a href="#s14">Установка и запуск</a></li><li><a href="#s15">Заключение</a></li><li><a href="#s16">Источники</a></li>
+</ol>
+
+<h2 class="page" id="s1">1. Введение и цели проекта</h2>
+<p>В групповом чате предложенный фильм быстро теряется среди других сообщений. Если кто-то передумал, организатору приходится вручную выяснять, какие голоса ещё действуют.</p>
+<p>MovieNight решает эту задачу. Друзья видят один список фильмов и голосуют за один из них. Приложение учитывает последний выбор каждого участника, считает голоса и хранит результат.</p>
+<h3>Цели</h3>
+<ul>
+<li>написать правила голосования в виде классов Python, которые работают и проверяются без веб-сервера;</li>
+<li>сделать REST API с хранением данных, авторизацией и понятными ошибками;</li>
+<li>подключить внешний API с данными о фильмах;</li>
+<li>сделать веб-интерфейс, который учитывает роль пользователя;</li>
+<li>проверить приложение автоматическими тестами и описать его.</li>
+</ul>
+<h3>Отличия от первоначального предложения</h3>
+<p>В предложении источником фильмов был TMDB. Получить ключ TMDB не удалось, поэтому фильмы загружаются из OMDb. OMDb не ищет по русским названиям, и для них добавлен запрос к Wikidata. Из-за этого поле <code>tmdb_id</code> называется <code>imdb_id</code>, а <code>poster_path</code> теперь <code>poster_url</code>, потому что OMDb отдаёт полный адрес постера. У вечера также появилось название: по нему удобно искать нужный вечер в списке.</p>
+
+<h2 id="s2">2. Функциональные требования</h2>
+<table>
+<tr><th>Действие</th><th>Участник</th><th>Организатор</th></tr>
+<tr><td>Смотреть вечер, участников и результаты</td><td>да</td><td>да</td></tr>
+<tr><td>Искать и предлагать фильмы</td><td>да</td><td>да</td></tr>
+<tr><td>Голосовать, менять и отзывать голос</td><td>да</td><td>да</td></tr>
+<tr><td>Менять название и дату, удалять вечер</td><td>нет</td><td>да</td></tr>
+<tr><td>Убирать фильмы до голосования</td><td>нет</td><td>да</td></tr>
+<tr><td>Открывать и закрывать голосование</td><td>нет</td><td>да</td></tr>
+<tr><td>Выбирать победителя при ничьей</td><td>нет</td><td>да</td></tr>
+</table>
+<p>Роль относится к одному вечеру. Один и тот же человек может организовать свой вечер и быть участником чужого.</p>
+<h3>Правила</h3>
+<ol>
+<li>Фильм может быть в списке вечера только один раз.</li>
+<li>Для голосования нужно хотя бы два фильма. После начала голосования список закрыт.</li>
+<li>Этапы идут строго по порядку: выбор фильмов, голосование, результат.</li>
+<li>У каждого участника один голос. Его можно изменить или отозвать до конца голосования.</li>
+<li>Число голосов за фильмы скрыто от всех, пока голосование не закрыто.</li>
+<li>Закрыть голосование можно, если есть хотя бы один голос.</li>
+<li>Побеждает фильм с самым большим числом голосов. При ничьей организатор выбирает только из лидеров.</li>
+</ol>
+
+<h2 id="s3">3. Выбранные технологии</h2>
+<table>
+<tr><th>Задача</th><th>Технология</th><th>Почему</th></tr>
+<tr><td>Сервер</td><td>Python, FastAPI</td><td>Проверяет входные данные и сам создаёт Swagger</td></tr>
+<tr><td>База данных</td><td>SQLite, SQLAlchemy</td><td>База в одном файле, отдельный сервер не нужен</td></tr>
+<tr><td>Пароли и вход</td><td>bcrypt, PyJWT</td><td>Медленный хеш защищает пароли, а токен имеет срок действия</td></tr>
+<tr><td>Внешние запросы</td><td>httpx</td><td>Поддерживает таймауты и подмену ответов в тестах</td></tr>
+<tr><td>Интерфейс</td><td>HTML, CSS, JavaScript</td><td>Работает в браузере без сборки</td></tr>
+<tr><td>Проверка</td><td>pytest, Postman</td><td>Автоматические тесты и ручная проверка API</td></tr>
+<tr><td>Документация</td><td>OpenAPI, Swagger UI</td><td>Описание создаётся из кода и совпадает с ним</td></tr>
+<tr><td>Контроль версий</td><td>Git, GitHub</td><td>История изменений и доступ к коду</td></tr>
+</table>
+
+<h2 id="s4">4. Архитектура приложения</h2>
+<p>Код разделён на модули, у каждого одна задача. Главное правило: <code>app/domain</code> не импортирует ничего из веб-сервера и базы. Поэтому правила голосования можно проверить отдельно.</p>
+<figure><img src="{{docs}}/diagrams/architecture.svg" style="max-height:92mm"><figcaption>Архитектура приложения</figcaption></figure>
+<table>
+<tr><th>Модуль</th><th>Что делает</th></tr>
+<tr><td><code>app/domain</code></td><td>Классы и правила вечера и голосования</td></tr>
+<tr><td><code>app/api</code></td><td>Адреса API, форматы JSON, коды ошибок</td></tr>
+<tr><td><code>app/db</code></td><td>Таблицы и репозитории: превращают строки базы в объекты и обратно</td></tr>
+<tr><td><code>app/auth</code></td><td>Хеши паролей, токены, лимит запросов</td></tr>
+<tr><td><code>app/external</code></td><td>Запросы к OMDb и Wikidata</td></tr>
+<tr><td><code>frontend</code></td><td>Страницы, стили и анимации</td></tr>
+<tr><td><code>tests</code></td><td>Unit-тесты классов и тесты API</td></tr>
+</table>
+<h3>Путь одного запроса</h3>
+<p>Участник голосует. Функция ниже получает пользователя из токена, загружает вечер, передаёт решение классу <code>VotingService</code> и сохраняет голос. Самих правил в ней нет.</p>
+{{python:app/api/votes.py:cast_vote}}
+
+<h2 id="s5">5. UML-диаграмма классов</h2>
+<figure><img class="tall" src="{{docs}}/diagrams/classes.svg"><figcaption>Знаком «$» в исходнике и подчёркиванием на рисунке отмечены члены класса, курсивом абстрактный метод</figcaption></figure>
+
+<h2 id="s6">6. ER-диаграмма базы данных</h2>
+<figure><img src="{{docs}}/diagrams/database.svg" style="max-height:150mm"><figcaption>Шесть связанных таблиц</figcaption></figure>
+<p>База сама защищает данные, даже если в коде появится ошибка:</p>
+<ul>
+<li><code>UNIQUE (night_id, movie_id)</code> не даёт добавить фильм дважды;</li>
+<li><code>UNIQUE (member_id)</code> в таблице голосов оставляет участнику один голос;</li>
+<li><code>UNIQUE (user_id, night_id)</code> не даёт дважды войти в один вечер;</li>
+<li>составные внешние ключи проверяют, что участник, фильм и голос относятся к одному вечеру;</li>
+<li><code>CHECK</code> допускает только известные роли и этапы;</li>
+<li><code>ON DELETE CASCADE</code> удаляет данные вечера вместе с ним.</li>
+</ul>
+{{python:app/db/models.py:VoteRow}}
+<p>Когда вечер меняется, запрос сначала занимает базу на запись и только потом читает данные. Поэтому голос, отправленный в момент закрытия, либо успевает попасть в подсчёт, либо получает отказ. База хранится в файле <code>movienight.db</code>, и данные остаются после перезапуска.</p>
+
+<h2 id="s7">7. Основы программирования на Python</h2>
+<table>
+<tr><th>Тема</th><th>Где используется</th></tr>
+<tr><td>Типы данных и преобразование</td><td><code>Movie.parse_year</code> превращает строку в число</td></tr>
+<tr><td>Арифметика и сравнение</td><td>Проценты и поиск лидера в <code>VotingService</code>, число страниц в <code>list_nights</code></td></tr>
+<tr><td>Логические операторы и условия</td><td><code>MovieNight.change_status</code></td></tr>
+<tr><td>Циклы</td><td><code>MovieNight.get_nomination</code>, <code>VotingService.tally</code></td></tr>
+<tr><td>Строки</td><td><code>strip</code>, <code>lower</code>, <code>upper</code>, f-строки в <code>User</code> и <code>MovieNight</code></td></tr>
+<tr><td>Функции, модули, пакеты</td><td>Каждая папка в <code>app</code> является пакетом</td></tr>
+</table>
+<h3>Коллекции</h3>
+<table>
+<tr><th>Коллекция</th><th>Пример</th></tr>
+<tr><td>Список</td><td><code>_nominations</code>: фильмы в порядке добавления, их можно добавить и убрать</td></tr>
+<tr><td>Словарь</td><td><code>_members</code>, <code>_votes</code>: быстрый поиск по id; <code>NEXT_STATUS</code>: разрешённые переходы</td></tr>
+<tr><td>Множество</td><td>Права ролей, проверка повторного фильма, id лидеров</td></tr>
+<tr><td>Кортеж</td><td>Пары «номинация, число голосов» в подсчёте</td></tr>
+</table>
+<p>Подсчёт голосов использует сразу несколько коллекций. Словарь считает голоса, список кортежей хранит пары, <code>sorted</code> ставит лидера первым, а <code>leaders</code> отбирает фильмы с лучшим результатом.</p>
+{{python:app/domain/voting.py:VotingService.tally}}
+{{python:app/domain/voting.py:VotingService.leaders}}
+<h3>Исключения</h3>
+<p>Все ошибки приложения наследуются от <code>MovieNightError</code>. Стандартные исключения Python, например <code>ValueError</code> и <code>KeyError</code>, перехватываются там, где понятно, что делать дальше.</p>
+{{python:app/domain/movie.py:Movie.parse_year}}
+<p>Блок <code>finally</code> закрывает соединение с базой, даже если запрос закончился ошибкой.</p>
+{{python:app/db/database.py:get_db}}
+
+<h2 id="s8">8. Принципы ООП</h2>
+<h3>Классы и объекты</h3>
+<p>В <code>app/domain</code> и <code>app/external</code> одиннадцать классов предметной области. Объекты работают вместе: <code>VotingService</code> получает <code>MovieNight</code>, тот хранит объекты <code>Member</code>, <code>Nomination</code> и <code>Vote</code>, а <code>Nomination</code> ссылается на <code>Movie</code>. Метод класса <code>plan</code> создаёт готовый вечер с кодом, статический метод <code>normalize_code</code> не зависит от объекта, а константы вроде <code>CODE_LENGTH</code> общие для всего класса.</p>
+{{python:app/domain/night.py:MovieNight.plan}}
+{{python:app/domain/night.py:MovieNight.generate_invite_code}}
+<h3>Инкапсуляция</h3>
+<p>Данные вечера лежат в полях с подчёркиванием, а снаружи доступны через свойства. Название нельзя сделать пустым, а этап нельзя присвоить напрямую: у <code>status</code> нет setter. Свойство <code>nominations</code> возвращает копию списка, поэтому обойти правила через него не получится.</p>
+{{python:app/domain/night.py:MovieNight.title}}
+{{python:app/domain/night.py:MovieNight.status}}
+<h3>Абстракция</h3>
+<p><code>Member</code> описывает любого участника. Он наследуется от <code>ABC</code>, а метод <code>can_manage</code> объявлен абстрактным. Создать просто <code>Member</code> нельзя: Python выдаст <code>TypeError</code>.</p>
+{{python:app/domain/members.py:Member}}
+<h3>Наследование</h3>
+<p><code>Participant</code> и <code>Organizer</code> получают от <code>Member</code> поля и методы. <code>Organizer</code> расширяет набор прав: берёт права родителя через <code>super()</code> и добавляет свои.</p>
+{{python:app/domain/members.py:Participant}}
+{{python:app/domain/members.py:Organizer}}
+<h3>Полиморфизм</h3>
+<p>Метод <code>require_manager</code> вызывает <code>can_manage</code> и не знает, какая роль перед ним. Организатор отвечает <code>True</code>, участник отвечает <code>False</code>. Код, который проверяет права, не содержит условий по названию роли.</p>
+<h3>Бизнес-правила</h3>
+<p>Смена этапа проверяет сразу четыре условия: права, порядок этапов, число фильмов и наличие голосов.</p>
+{{python:app/domain/night.py:MovieNight.change_status}}
+{{python:app/domain/voting.py:VotingService.settle_tie}}
+
+<h2 id="s9">9. Устройство REST API</h2>
+<p>Все адреса начинаются с <code>/api/v1</code>. Номер версии позволит изменить API, не сломав старых клиентов. Всего 19 операций: две для аккаунта и 17 для вечеров, фильмов и голосов.</p>
+<table>
+<tr><th>Метод</th><th>Адрес</th><th>Действие</th><th>Успех</th></tr>
+<tr><td>POST</td><td>/auth/register</td><td>Создать аккаунт</td><td>201</td></tr>
+<tr><td>POST</td><td>/auth/login</td><td>Войти и получить токен</td><td>200</td></tr>
+<tr><td>GET</td><td>/nights</td><td>Мои вечера: поиск, фильтры, сортировка, страницы</td><td>200</td></tr>
+<tr><td>POST</td><td>/nights</td><td>Создать вечер</td><td>201</td></tr>
+<tr><td>GET</td><td>/nights/{id}</td><td>Подробности вечера</td><td>200</td></tr>
+<tr><td>PUT</td><td>/nights/{id}</td><td>Изменить вечер</td><td>200</td></tr>
+<tr><td>DELETE</td><td>/nights/{id}</td><td>Удалить вечер</td><td>204</td></tr>
+<tr><td>POST</td><td>/nights/join</td><td>Войти по коду</td><td>200</td></tr>
+<tr><td>GET</td><td>/nights/{id}/members</td><td>Участники и роли</td><td>200</td></tr>
+<tr><td>PATCH</td><td>/nights/{id}/status</td><td>Открыть или закрыть голосование</td><td>200</td></tr>
+<tr><td>GET</td><td>/movies/search?q=</td><td>Найти фильм</td><td>200</td></tr>
+<tr><td>POST</td><td>/nights/{id}/nominations</td><td>Предложить фильм</td><td>201</td></tr>
+<tr><td>GET</td><td>/nights/{id}/nominations</td><td>Список фильмов</td><td>200</td></tr>
+<tr><td>DELETE</td><td>/nominations/{id}</td><td>Убрать фильм</td><td>204</td></tr>
+<tr><td>POST</td><td>/nights/{id}/votes</td><td>Проголосовать</td><td>201</td></tr>
+<tr><td>PUT</td><td>/nights/{id}/votes/me</td><td>Изменить голос</td><td>200</td></tr>
+<tr><td>DELETE</td><td>/nights/{id}/votes/me</td><td>Отозвать голос</td><td>204</td></tr>
+<tr><td>GET</td><td>/nights/{id}/results</td><td>Результаты</td><td>200</td></tr>
+<tr><td>PATCH</td><td>/nights/{id}/winner</td><td>Решить ничью</td><td>200</td></tr>
+</table>
+<h3>Поиск, фильтры и страницы</h3>
+<p>Пример: <code>GET /nights?q=фантастика&amp;status=voting&amp;role=organizer&amp;sort=-date&amp;page=2&amp;page_size=5</code>. Ответ содержит вечера одной страницы, общее их число и число страниц. Поиск не различает большие и маленькие буквы, в том числе русские.</p>
+<h3>HTTP-заголовки</h3>
+<p>Клиент передаёт токен в <code>Authorization</code>. Сервер отвечает заголовком <code>Location</code> после создания вечера, <code>WWW-Authenticate</code> при коде 401 и <code>Retry-After</code> при коде 429.</p>
+<h3>Ошибки</h3>
+<p>Любая ошибка приходит в одном формате:</p>
+<pre>{"error": {"code": "conflict", "message": "Этот фильм уже есть в списке."}}</pre>
+<table style="margin-top:4mm">
+<tr><th>Код</th><th>Когда</th></tr>
+<tr><td>401</td><td>Токена нет, он неверный или истёк</td></tr>
+<tr><td>403</td><td>Чужой вечер или действие только для организатора</td></tr>
+<tr><td>404</td><td>Вечера, фильма или голоса нет</td></tr>
+<tr><td>409</td><td>Нарушено правило вечера или данные повторяются</td></tr>
+<tr><td>422</td><td>Неправильные данные в запросе</td></tr>
+<tr><td>429</td><td>Слишком много запросов</td></tr>
+<tr><td>500</td><td>Внутренняя ошибка, подробности видны только в журнале сервера</td></tr>
+<tr><td>503</td><td>Сервис фильмов недоступен</td></tr>
+</table>
+<figure><img class="shot" src="{{docs}}/screenshots/swagger.png" style="max-height:150mm"><figcaption>Swagger UI по адресу /docs</figcaption></figure>
+
+<h2 id="s10">10. Работа с внешними API</h2>
+<p>Класс <code>MovieAPIClient</code> ищет фильмы в OMDb. Оттуда приходят название, год и постер, по которым участники отличают ремейк от оригинала.</p>
+<p>На русские названия OMDb отвечает ошибкой. Если в запросе есть кириллица, поиск идёт в три шага: Wikidata находит фильм по русскому названию, из его карточки берётся идентификатор IMDb, а OMDb по этому идентификатору возвращает данные.</p>
+{{python:app/external/movie_api.py:MovieAPIClient.search}}
+{{python:app/external/movie_api.py:MovieAPIClient._search_russian}}
+<h3>Сбои</h3>
+<p>Запрос ждёт ответа не больше шести секунд. Таймаут, код ошибки и непонятный ответ превращаются в <code>MovieAPIError</code>, а пользователь видит код 503 и предложение повторить поиск. Сохранённые фильмы лежат в SQLite, поэтому голосование работает и без внешнего сервиса.</p>
+{{python:app/external/movie_api.py:MovieAPIClient._request}}
+
+<h2 id="s11">11. Аутентификация, авторизация и безопасность</h2>
+<h3>Вход</h3>
+<p>Пароль хранится только в виде хеша bcrypt. После входа сервер выдаёт подписанный JWT, который действует 120 минут. При каждом запросе проверяются подпись, срок и существование пользователя.</p>
+{{python:app/auth/security.py:create_token}}
+{{python:app/auth/security.py:read_token}}
+<h3>Права</h3>
+<p>Проверка идёт в два шага. <code>night.get_member(user.id)</code> не пускает людей, которые не участвуют в вечере. <code>require_manager()</code> не пускает участников к действиям организатора. Интерфейс тоже скрывает лишние кнопки, но защищает данные только сервер.</p>
+<h3>Другие меры</h3>
+<table>
+<tr><th>Угроза</th><th>Защита</th></tr>
+<tr><td>SQL-инъекции</td><td>SQLAlchemy передаёт значения отдельно от текста запроса. Тест отправляет в поиск <code>' OR 1=1 --</code></td></tr>
+<tr><td>Подбор пароля</td><td>Не больше 10 запросов в минуту на вход и регистрацию с одного адреса</td></tr>
+<tr><td>Перегрузка и расход ключа OMDb</td><td>Не больше 20 поисков фильмов и 300 остальных запросов в минуту с одного адреса</td></tr>
+<tr><td>Проверка, есть ли аккаунт</td><td>При входе неверная почта и неверный пароль дают одинаковый ответ за одинаковое время</td></tr>
+<tr><td>Чужой код на странице (XSS)</td><td>Данные вставляются в страницу как текст, заголовок Content-Security-Policy запрещает чужие скрипты</td></tr>
+<tr><td>Запросы с чужих сайтов</td><td>CORS разрешает только адреса из настройки <code>ALLOWED_ORIGINS</code></td></tr>
+<tr><td>Утечка секретов</td><td>Ключи лежат в <code>.env</code>, который не попадает в Git. В репозитории есть только пример без значений</td></tr>
+<tr><td>Подробности в ошибках</td><td>При коде 500 пользователь видит общий текст, а подробности остаются в журнале</td></tr>
+</table>
+{{python:app/auth/rate_limit.py:RateLimiter}}
+<p>Ограничение: счётчики запросов хранятся в памяти одного процесса. Для нескольких серверов понадобится общее хранилище, например Redis.</p>
+
+<h2 id="s12">12. Веб-интерфейс</h2>
+<p>Интерфейс сделан в стиле киноафиши шестидесятых. Цвета взяты из иллюстрации на странице входа. Страница обращается к серверу через <code>fetch</code> и не перезагружается. Открытый вечер обновляется каждые пять секунд, поэтому участники видят новые фильмы и начало голосования без лишних действий.</p>
+{{js:frontend/js/api.js:request}}
+<figure><img class="shot mid" src="{{docs}}/screenshots/login.png"><figcaption>Вход</figcaption></figure>
+<figure><img class="shot mid" src="{{docs}}/screenshots/list.png"><figcaption>Афиша: поиск, фильтры, сортировка</figcaption></figure>
+<figure><img class="shot" style="max-height:125mm" src="{{docs}}/screenshots/nominate.png"><figcaption>Выбор фильмов глазами организатора, поиск по русскому названию</figcaption></figure>
+<figure><img class="shot mid" src="{{docs}}/screenshots/vote.png"><figcaption>Голосование: штамп отмечает выбранный фильм, счёт скрыт</figcaption></figure>
+<figure><img class="shot" style="max-height:110mm" src="{{docs}}/screenshots/tie.png"><figcaption>Ничья: организатор выбирает из лидеров</figcaption></figure>
+<figure><img class="shot" style="max-height:110mm" src="{{docs}}/screenshots/winner.png"><figcaption>Результат</figcaption></figure>
+<figure><img class="shot mid" src="{{docs}}/screenshots/error.png"><figcaption>Сообщения об успехе и ошибке</figcaption></figure>
+<div class="phones"><img class="shot" src="{{docs}}/screenshots/phone-login.png"><img class="shot" src="{{docs}}/screenshots/phone-list.png"><img class="shot" src="{{docs}}/screenshots/phone-winner.png"></div>
+<h3>Что учтено</h3>
+<ul>
+<li>формы проверяют поля до отправки, а сервер проверяет их ещё раз;</li>
+<li>во время загрузки видна вращающаяся катушка плёнки, а кнопка блокируется;</li>
+<li>кнопки организатора показываются по списку <code>permissions</code> из ответа сервера;</li>
+<li>занавес открывается при смене страницы, строки афиши выезжают, штамп опускается на постер, полосы голосов растут;</li>
+<li>если в системе отключены анимации, интерфейс работает без них;</li>
+<li>всё доступно с клавиатуры, вёрстка подстраивается под телефон.</li>
+</ul>
+
+<h2 id="s13">13. Тестирование и результаты</h2>
+<p>Unit-тесты проверяют классы без сервера и базы: создание объектов, проверку полей, роли, правила голосования, коллекции, исключения и клиент внешнего API. Тесты API отправляют настоящие HTTP-запросы в приложение с отдельной временной базой. Интернет им не нужен: ответы OMDb и Wikidata заменены готовыми.</p>
+<pre>{{tests}}</pre>
+<h3>Пример unit-теста</h3>
+{{python:tests/unit/test_night_and_voting.py:test_organizer_settles_tie_only_among_leaders}}
+<h3>Пример теста API</h3>
+{{python:tests/api/test_nights.py:test_participant_cannot_manage_night}}
+<h3>Postman</h3>
+<p>Коллекция <code>postman/MovieNight.postman_collection.json</code> содержит 34 запроса: все 19 операций и примеры ошибок 401, 403, 404, 409 и 422. Запросы идут по порядку и сами передают токены и идентификаторы. При запуске всей коллекции выполнены все 41 проверка.</p>
+<h3>Проверка в браузере</h3>
+<p>Полный сценарий пройден в Chrome от имени двух пользователей с настоящими OMDb и Wikidata: регистрация, вход по коду, поиск на двух языках, голосование, ничья, выбор победителя, изменение и удаление вечера.</p>
+
+<h2 id="s14">14. Установка и запуск</h2>
+<p>Нужен Python 3.12 или новее.</p>
+<pre>git clone https://github.com/germanProgq/movienight.git
+cd movienight
+python3 -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env           # Windows: copy .env.example .env</pre>
+<p style="margin-top:3mm">В файле <code>.env</code> нужно заполнить <code>JWT_SECRET</code> (любая длинная случайная строка) и <code>OMDB_API_KEY</code> (бесплатный ключ с сайта OMDb). Затем:</p>
+<pre>uvicorn app.main:app --no-proxy-headers   # приложение: http://localhost:8000
+pytest                                    # тесты</pre>
+<p style="margin-top:3mm">Таблицы создаются при первом запуске. Отдельно их создаёт команда <code>python -m app.init_db</code>.</p>
+
+<h2 id="s15">15. Заключение</h2>
+<p>MovieNight проходит весь путь киновечера: от приглашения до сохранённого результата. Правила голосования собраны в классах Python и проверяются без сервера, API защищает данные каждого вечера, а интерфейс показывает только разрешённые действия.</p>
+<p>Сложнее всего оказались два места. OMDb не понимает русские названия, и это решил дополнительный запрос к Wikidata. Голос и закрытие голосования могли прийти одновременно, поэтому изменения одного вечера теперь выполняются по очереди.</p>
+<p>Дальше можно добавить русские названия на карточках фильмов, напоминание о дате вечера и общий счётчик запросов для нескольких серверов.</p>
+
+<h2 id="s16">16. Источники</h2>
+<ol>
+<li>Документация Python: <a href="https://docs.python.org/3/">docs.python.org/3</a>, разделы <code>abc</code>, <code>enum</code>, <code>secrets</code></li>
+<li>Документация FastAPI: <a href="https://fastapi.tiangolo.com/">fastapi.tiangolo.com</a></li>
+<li>Документация SQLAlchemy: <a href="https://docs.sqlalchemy.org/">docs.sqlalchemy.org</a></li>
+<li>Внешние ключи в SQLite: <a href="https://www.sqlite.org/foreignkeys.html">sqlite.org/foreignkeys.html</a></li>
+<li>OMDb API: <a href="https://www.omdbapi.com/">omdbapi.com</a></li>
+<li>Wikidata API: <a href="https://www.wikidata.org/w/api.php">wikidata.org/w/api.php</a></li>
+<li>JSON Web Token, RFC 7519: <a href="https://datatracker.ietf.org/doc/html/rfc7519">datatracker.ietf.org/doc/html/rfc7519</a></li>
+<li>Документация pytest: <a href="https://docs.pytest.org/">docs.pytest.org</a></li>
+<li>MDN Web Docs, Fetch API: <a href="https://developer.mozilla.org/ru/docs/Web/API/Fetch_API">developer.mozilla.org</a></li>
+<li>OWASP Cheat Sheet Series: <a href="https://cheatsheetseries.owasp.org/">cheatsheetseries.owasp.org</a></li>
+</ol>
+</body>
+</html>

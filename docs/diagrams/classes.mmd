@@ -1,0 +1,98 @@
+classDiagram
+  direction TB
+  class User {
+    +id
+    +display_name
+    +email
+    +password_hash
+    -_password_hash
+    +normalize_email(value)$
+  }
+  class Member {
+    <<abstract>>
+    +role
+    +id
+    +user_id
+    +display_name
+    +can_manage()* bool
+    +permissions() set
+    +require_manager()
+    +create(role, user_id, name, id)$ Member
+  }
+  class Organizer {
+    +can_manage() bool
+    +permissions() set
+  }
+  class Participant {
+    +can_manage() bool
+  }
+  class MovieNight {
+    +CODE_LENGTH$
+    +NEXT_STATUS$
+    +title
+    +date
+    +invite_code
+    +status
+    +winner_id
+    -_members dict
+    -_nominations list
+    -_votes dict
+    +plan(title, date)$ MovieNight
+    +join(member)
+    +update(member, title, date)
+    +change_status(member, status)
+    +nominate(member, movie) Nomination
+    +remove_nomination(member, id)
+    +set_winner(id)
+  }
+  class NightStatus {
+    <<enumeration>>
+    NOMINATING
+    VOTING
+    CLOSED
+  }
+  class Movie {
+    +imdb_id
+    +title
+    +year
+    +poster_url
+    +from_omdb(data)$ Movie
+    +parse_year(text)$ int
+  }
+  class Nomination {
+    +id
+    +movie
+    +member_id
+  }
+  class Vote {
+    +member_id
+    +nomination_id
+  }
+  class VotingService {
+    -_night
+    +cast(member, id) Vote
+    +change(member, id) Vote
+    +withdraw(member)
+    +close(member)
+    +settle_tie(member, id)
+    +tally() list
+    +leaders() list
+    +results() dict
+  }
+  class MovieAPIClient {
+    -_http
+    +search(title) list
+    +get(imdb_id) Movie
+    +has_cyrillic(text)$ bool
+  }
+  Member <|-- Organizer
+  Member <|-- Participant
+  User "1" --> "*" Member : участвует
+  MovieNight "1" *-- "*" Member
+  MovieNight "1" *-- "*" Nomination
+  MovieNight "1" *-- "*" Vote
+  MovieNight --> NightStatus
+  Nomination "*" --> "1" Movie
+  Vote "*" --> "1" Nomination
+  VotingService --> MovieNight : считает голоса
+  MovieAPIClient ..> Movie : создаёт

@@ -1,0 +1,21 @@
+flowchart TB
+  browser["Браузер<br/>frontend/: HTML, CSS, JavaScript"]
+  subgraph server["Сервер FastAPI"]
+    main["app/main.py<br/>CORS, лимит запросов, заголовки"]
+    api["app/api<br/>19 операций, проверка JSON, ошибки"]
+    auth["app/auth<br/>bcrypt, JWT, лимит"]
+    domain["app/domain<br/>правила вечера и голосования"]
+    repo["app/db<br/>таблицы и репозитории"]
+    external["app/external<br/>MovieAPIClient"]
+  end
+  db[("SQLite<br/>movienight.db")]
+  omdb["OMDb API"]
+  wikidata["Wikidata API"]
+  browser -- "JSON и токен JWT" --> main --> api
+  api --> auth
+  api --> domain
+  api --> repo --> db
+  repo -. "создаёт объекты" .-> domain
+  api --> external
+  external --> omdb
+  external -- "русские названия" --> wikidata
